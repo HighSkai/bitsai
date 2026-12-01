@@ -217,9 +217,8 @@ func (s style) sprinkle(c *canvas.Canvas, t parts.Tip, mats []uint8, r *rand.Ran
 }
 
 // hangStrands lets strands fall from the underside of a weeping pad, longest
-// in the middle, drifting outward and stopping clear of the soil.
+// in the middle, drifting outward and stopping at the floor.
 func hangStrands(c *canvas.Canvas, t parts.Tip, mats []uint8, a *parts.Anchors, r *rand.Rand, maxLen float64) {
-	floor := min(a.RimY-3, a.Base.Y-3)
 	side := 1
 	if t.X < float64(a.Base.X) {
 		side = -1
@@ -238,7 +237,7 @@ func hangStrands(c *canvas.Canvas, t parts.Tip, mats []uint8, a *parts.Anchors, 
 		u := math.Abs(float64(x)+0.5-t.X) / (t.W + 1)
 		n := max(2, int(maxLen*(1-0.6*u)*(0.5+0.5*r.Float64())))
 		m := parts.Choose(r, mats)
-		for i := 1; i <= n && top+i <= floor; i++ {
+		for i := 1; i <= n && top+i <= a.Floor(x+side*(i/7)); i++ {
 			slot := palette.Light
 			switch {
 			case i > n*2/3:

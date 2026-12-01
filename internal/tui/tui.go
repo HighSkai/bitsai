@@ -84,13 +84,19 @@ func (m *Model) draw() {
 // tree: pot, soil, trunk, branches, top. Rows are two lines tall and kept a
 // line apart, nudged as little as needed to fit.
 func rowLines(a *parts.Anchors, height int) [5]int {
-	lowest := float64(a.Apex.Y) // the lowest branch socket, where the bare trunk ends
+	n := len(a.Tips) - len(a.Crowns) // the branches add the crown pads last
+	apex := a.Tips[n]
+	for _, t := range a.Tips[n:] {
+		if t.Y < apex.Y {
+			apex = t
+		}
+	}
+	lowest := apex.Y // the lowest branch socket, where the bare trunk ends
 	for _, s := range a.Sockets {
 		lowest = math.Max(lowest, s.Y)
 	}
-	apex := a.Tips[len(a.Tips)-1] // the branches add the apex pad last
 	branches := (lowest + apex.Y) / 2
-	if side := a.Tips[:len(a.Tips)-1]; len(side) > 0 {
+	if side := a.Tips[:n]; len(side) > 0 {
 		branches = 0
 		for _, t := range side {
 			branches += t.Y / float64(len(side))

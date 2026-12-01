@@ -22,17 +22,15 @@ type tiers struct {
 
 func (s tiers) generate(g *parts.Gen) {
 	a, r, c := g.A, g.R, g.C
-	span := float64(a.Base.Y - a.Apex.Y)
-	floor := float64(min(a.RimY-3, a.Base.Y-3)) // weeping tips stay clear of the soil
 	n := 0
 	for _, sk := range a.Sockets {
-		t := (float64(a.Base.Y) - sk.Y) / span
+		t := sk.T
 		if t < s.from || t > s.upTo || (s.most > 0 && n == s.most) {
 			continue
 		}
 		n++
 		side, depth, padDepth, back := float64(sk.Side), parts.DepthBranch, parts.DepthPad, false
-		length := s.reach * a.TreeH * (0.5 - 0.3*t) * (0.85 + 0.3*r.Float64())
+		length := s.reach * a.TreeH * (0.5 - 0.3*t) * (0.85 + 0.3*r.Float64()) * sk.Scale
 		lift := s.lift
 		if sk.Side == 0 {
 			side, depth, padDepth, back = float64(1-2*r.IntN(2)), parts.DepthBackBranch, parts.DepthBackPad, true
@@ -41,9 +39,12 @@ func (s tiers) generate(g *parts.Gen) {
 		}
 		w := length * s.padW
 		h := math.Max(2.6, w*s.padH)
+		// drooping pads stay clear of the soil and rim, and the branch rises
+		// to meet them from where it leaves the trunk
 		at := func(u float64) (float64, float64) {
-			y := sk.Y + length*((0.06-s.arch)*math.Sin(math.Pi*u)-lift*u*u)
-			return sk.X + side*length*u, math.Min(y, floor-h)
+			x, y := sk.X+side*length*u, sk.Y+length*((0.06-s.arch)*math.Sin(math.Pi*u)-lift*u*u)
+			k := math.Min(1, u/s.padAt)
+			return x, math.Min(y, a.FloorOver(x-w*k, x+w*k)-h*k)
 		}
 		rad := math.Max(0.6, sk.Thick*0.5)
 		var pts []canvas.P
@@ -55,9 +56,11 @@ func (s tiers) generate(g *parts.Gen) {
 		sx, sy := at(s.padAt)
 		a.Tips = append(a.Tips, parts.Tip{X: sx, Y: sy - h*0.3, W: w, H: h, SX: sx, SY: sy, Depth: padDepth, Back: back})
 	}
-	w := a.TreeH * 0.2
-	ax, ay := float64(a.Apex.X)+0.5, float64(a.Apex.Y)+1
-	a.Tips = append(a.Tips, parts.Tip{X: ax, Y: ay, W: w, H: w * 0.62, SX: ax, SY: ay, Depth: parts.DepthPad})
+	for _, cr := range a.Crowns { // a pad on every stem's top, added last
+		h := cr.W * 0.62
+		y := math.Min(cr.Y, a.FloorOver(cr.X-cr.W, cr.X+cr.W)-h)
+		a.Tips = append(a.Tips, parts.Tip{X: cr.X, Y: y, W: cr.W, H: h, SX: cr.X, SY: y, Depth: parts.DepthPad})
+	}
 	canvas.Thin(c)
 	canvas.Outline(c)
 }

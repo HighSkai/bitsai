@@ -85,6 +85,8 @@ var mats = []Material{
 	{"cherry bark", Shifted("#5A2E2A")},
 	{"birch", R("#FFFFFF", "#F0EEE8", "#DAD6CC", "#B5AFA2", "#6E675E", "#2E2A26")},
 	{"ficus grey", Shifted("#A8A39A")},
+	{"deadwood", R("#FBF8F0", "#E6E0D2", "#C9C0AD", "#A0977F", "#736B5C", "#47413A")},
+	{"stone", R("#CFC9BE", "#A8A196", "#857E73", "#655F57", "#47423D", "#2B2825")},
 
 	// glazes and clays
 	{"celadon", R("#D7EBD0", "#A8CDB0", "#7FAE94", "#5A8774", "#3E6158", "#2A4440")},

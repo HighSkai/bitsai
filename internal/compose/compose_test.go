@@ -15,7 +15,7 @@ import (
 
 // TestArtLint composes 1,000 random trees per canvas size and checks that each
 // one fits: nothing leaves the canvas, the trunk stands on the soil, every
-// foliage pixel connects through branches to the trunk, and no pad covers the rim.
+// foliage pixel connects through branches to a trunk, and nothing covers the rim.
 func TestArtLint(t *testing.T) {
 	for _, size := range []image.Point{Default, Compact} {
 		r := rand.New(rand.NewPCG(1, 2))
@@ -35,7 +35,7 @@ func lint(t parts.Tree, c *canvas.Canvas, a *parts.Anchors) error {
 	}
 	// Foliage mixes many materials (leaves, blossoms, fruit, strands), so
 	// pixels are told apart by draw depth: pot and soil sit below the tree.
-	ground := func(x, y int) bool { return c.Filled(x, y) && c.Depth[y*c.W+x] <= parts.DepthSoil }
+	ground := func(x, y int) bool { return c.Filled(x, y) && c.Depth[y*c.W+x] < parts.DepthBackBranch } // pot, soil or stone
 	tree := func(x, y int) bool { return c.Filled(x, y) && c.Depth[y*c.W+x] >= parts.DepthBackBranch }
 
 	// trunk base: the lowest trunk pixel at the planting point sits on soil or pot
@@ -52,10 +52,18 @@ func lint(t parts.Tree, c *canvas.Canvas, a *parts.Anchors) error {
 		return fmt.Errorf("trunk base at (%d,%d) is not on the soil", bx, by)
 	}
 
-	// flood from the trunk base through everything that belongs to the tree
+	// flood through everything that belongs to the tree, from every trunk
+	// that stands on the ground (a forest has several)
 	seen := make([]bool, len(c.Slot))
-	stack := []image.Point{{bx, by}}
-	seen[by*c.W+bx] = true
+	var stack []image.Point
+	for y := 0; y < c.H; y++ {
+		for x := 0; x < c.W; x++ {
+			if c.Filled(x, y) && c.Depth[y*c.W+x] == parts.DepthTrunk && ground(x, y+1) {
+				seen[y*c.W+x] = true
+				stack = append(stack, image.Pt(x, y))
+			}
+		}
+	}
 	for len(stack) > 0 {
 		p := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]

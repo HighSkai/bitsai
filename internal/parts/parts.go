@@ -4,6 +4,7 @@ package parts
 
 import (
 	"image"
+	"math"
 	"math/rand/v2"
 	"strings"
 
@@ -16,6 +17,7 @@ const (
 	DepthShadow     int8 = 0
 	DepthPot        int8 = 10
 	DepthSoil       int8 = 12
+	DepthRock       int8 = 15
 	DepthBackBranch int8 = 20
 	DepthBackPad    int8 = 22
 	DepthBranch     int8 = 25
@@ -33,7 +35,12 @@ type Socket struct {
 	X, Y  float64 // on the trunk's centerline
 	Side  int     // -1 left, +1 right, 0 back
 	Thick float64 // trunk radius there
+	T     float64 // height along its stem: 0 at the base, 1 at the apex
+	Scale float64 // its stem's size, as a share of the main stem's
 }
+
+// Crown is the top of a stem, where the branches put a pad W px to each side.
+type Crown struct{ X, Y, W float64 }
 
 type Tip struct {
 	X, Y, W, H float64 // pad center and half-size
@@ -51,9 +58,10 @@ type Anchors struct {
 	Base    image.Point
 	// from the trunk
 	Sockets []Socket
-	Apex    image.Point
+	Crowns  []Crown // one per stem
 	TreeH   float64 // height budget from the soil to the top of the foliage
 	Bark    uint8   // material the branches reuse
+	Drop    int     // cascades: the lowest row foliage may hang to beside the pot; 0 keeps it above the rim
 	// from the branches
 	Tips []Tip
 }
@@ -64,6 +72,24 @@ func (a *Anchors) Ground(x int) int {
 		return a.Surface[x]
 	}
 	return a.Base.Y
+}
+
+// Floor is the lowest row foliage may reach at column x: three rows clear of
+// the soil and rim over the pot, or down to Drop beside it.
+func (a *Anchors) Floor(x int) int {
+	if a.Drop == 0 || (x >= a.PotL-1 && x <= a.PotR+1) {
+		return min(a.RimY, a.Base.Y) - 3
+	}
+	return a.Drop
+}
+
+// FloorOver is the highest Floor across columns x0 to x1.
+func (a *Anchors) FloorOver(x0, x1 float64) float64 {
+	f := math.Inf(1)
+	for x := int(math.Floor(x0)); x <= int(math.Ceil(x1)); x++ {
+		f = math.Min(f, float64(a.Floor(x)))
+	}
+	return f
 }
 
 type Gen struct {

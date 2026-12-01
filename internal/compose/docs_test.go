@@ -16,14 +16,17 @@ import (
 
 // TestDocs renders every image the README shows, from the real generators:
 //
-//	BITSAI_DOCS=docs go test ./internal/compose -run Docs
+//	BITSAI_DOCS=$PWD/docs go test ./internal/compose -run Docs
 func TestDocs(t *testing.T) {
 	dir := os.Getenv("BITSAI_DOCS")
 	if dir == "" {
 		t.Skip("set BITSAI_DOCS to the docs folder to render the README images")
 	}
 	d := docs{t, dir}
-	d.gallery()
+	types, styles := d.gallery(), d.styles()
+	// the banner mixes tree types and bonsai styles
+	d.save("hero.png", grid([]image.Image{types["japanese-maple"], styles["cascade"], types["cherry-blossom"],
+		styles["forest"], types["weeping-willow"], styles["shari"]}, 6, 8))
 	d.partGalleries()
 	d.buildUp()
 	d.ramps()
@@ -105,20 +108,47 @@ var gallery = []spec{
 	{top: "winter-bare", color: "red buds", pot: "shallow-oval", glaze: "crackle white", soil: "snow", bark: "birch"},
 }
 
+// One tree per bonsai style (the trunk row), with a seed that shows it well.
+var styles = []struct {
+	spec
+	seed int
+}{
+	{spec{trunk: "informal-upright", top: "cloud-pads", color: "pine green", glaze: "unglazed brown"}, 7},
+	{spec{trunk: "formal-upright", top: "cloud-pads", color: "dark pine", pot: "drum", glaze: "namako"}, 7},
+	{spec{trunk: "slanting", top: "juniper", color: "blue-green", pot: "shallow-oval", glaze: "slate", soil: "mountain-moss", bark: "juniper bark"}, 7},
+	{spec{trunk: "literati", top: "cloud-pads", color: "pine green", pot: "round-bowl", glaze: "crackle white", branches: "sparse-literati"}, 7},
+	{spec{trunk: "cascade", top: "juniper", color: "emerald", pot: "square-cascade", glaze: "celadon", soil: "mountain-moss", bark: "juniper bark"}, 7},
+	{spec{trunk: "semi-cascade", top: "azalea", color: "magenta", pot: "drum", glaze: "cobalt", soil: "mountain-moss", bark: "elm bark"}, 65},
+	{spec{trunk: "broom", top: "chinese-elm", color: "fresh green", pot: "shallow-oval", glaze: "unglazed brown", soil: "mountain-moss", bark: "elm bark"}, 7},
+	{spec{trunk: "windswept", top: "cloud-pads", color: "pine green", pot: "shallow-oval", glaze: "slate", branches: "horizontal-shelves"}, 7},
+	{spec{trunk: "double-trunk", top: "japanese-maple", color: "crimson", pot: "gilded-rectangle", glaze: "matte black", soil: "mountain-moss", bark: "maple grey"}, 52},
+	{spec{trunk: "multi-trunk", top: "trident-maple", color: "autumn mix", pot: "shallow-oval", glaze: "ochre", bark: "maple grey"}, 7},
+	{spec{trunk: "forest", top: "beech", color: "fresh green", pot: "shallow-oval", glaze: "crackle white", soil: "mountain-moss", bark: "birch"}, 7},
+	{spec{trunk: "raft", top: "juniper", color: "blue-green", glaze: "namako", soil: "mountain-moss", bark: "juniper bark"}, 7},
+	{spec{trunk: "root-over-rock", top: "trident-maple", color: "fire", pot: "round-bowl", glaze: "celadon", soil: "mountain-moss", bark: "elm bark"}, 65},
+	{spec{trunk: "shari", top: "juniper", color: "blue-green", pot: "hexagon", glaze: "unglazed brown", soil: "mountain-moss", bark: "juniper bark"}, 7},
+}
+
 var full = image.Rect(0, 0, 64, 64)
 
-func (d docs) gallery() {
-	hero := map[string]bool{"weeping-willow": true, "japanese-maple": true, "cherry-blossom": true, "wisteria": true, "snow-pine": true, "trident-maple": true}
-	var banner []image.Image
+func (d docs) styles() map[string]image.Image {
+	out := map[string]image.Image{}
+	for _, s := range styles {
+		c, _ := Compose(s.tree(s.seed), 64, 64)
+		out[s.trunk] = tile(c, full, nil, 3, 2)
+		d.save("styles/"+s.trunk+".png", out[s.trunk])
+	}
+	return out
+}
+
+func (d docs) gallery() map[string]image.Image {
+	out := map[string]image.Image{}
 	for i, s := range gallery {
 		c, _ := Compose(s.tree(7+i*37), 64, 64) // a seed per tree, so trunks differ
-		img := tile(c, full, nil, 3, 2)
-		d.save("types/"+s.top+".png", img)
-		if hero[s.top] {
-			banner = append(banner, img)
-		}
+		out[s.top] = tile(c, full, nil, 3, 2)
+		d.save("types/"+s.top+".png", out[s.top])
 	}
-	d.save("hero.png", grid(banner, len(banner), 8))
+	return out
 }
 
 func (d docs) partGalleries() {
@@ -134,8 +164,6 @@ func (d docs) partGalleries() {
 				s.glaze, _ = parts.Variant(o.Colors[0]) // each pot in its own first color
 			case 1:
 				s.soil = o.ID
-			case 2:
-				s.trunk = o.ID
 			case 3:
 				s.branches = o.ID
 			}
@@ -144,7 +172,6 @@ func (d docs) partGalleries() {
 	}
 	one(0, 1, potCrop, 4, spec{soil: "mountain-moss"})
 	one(1, 1, potCrop, 4, spec{pot: "shallow-oval", glaze: "slate"})
-	one(2, 2, full, 3, spec{})
 	one(3, 4, full, 3, spec{}) // branch styles show best by where they put the pads
 
 	var glazes, barks []image.Image
@@ -165,6 +192,17 @@ func (d docs) buildUp() {
 	for i, name := range []string{"1-pot", "2-soil", "3-trunk", "4-branches", "5-top"} {
 		d.save("how/"+name+".png", tile(stage(t, i), full, nil, 3, 2))
 	}
+	// bare trunks of the styles that are more than one curve
+	var trunks []image.Image
+	for _, id := range []string{"cascade", "multi-trunk", "forest", "root-over-rock"} {
+		for _, s := range styles {
+			if s.trunk == id {
+				trunks = append(trunks, tile(stage(s.tree(s.seed), 2), full, nil, 2, 2))
+			}
+		}
+	}
+	d.save("how/3-trunk-styles.png", grid(trunks, 2, 4))
+
 	c, a := Compose(t, 64, 64)
 	// close-up around the first pad, with lines between terminal cells: one
 	// column wide and two pixels tall
