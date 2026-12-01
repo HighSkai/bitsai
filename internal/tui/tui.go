@@ -260,16 +260,19 @@ func (m Model) row(i int, r Row) string {
 	line1 := fmt.Sprintf("%s %s <  %s  >  %d/%d", marker, label, name, r.Option+1, len(cat.Options))
 
 	// branches have no colors of their own; they wear the trunk's bark
-	colorName, mat := "same as trunk", uint8(0)
+	colorName, mats := "same as trunk", []uint8(nil)
 	if len(opt.Colors) > 0 {
-		colorName = opt.Colors[r.Color]
-		mat = palette.ID(colorName)
+		colorName, mats = parts.Variant(opt.Colors[r.Color])
 	} else if t := compose.Categories[2].Options[m.Rows[2].Option]; len(t.Colors) > 0 {
-		mat = palette.ID(t.Colors[m.Rows[2].Color])
+		_, mats = parts.Variant(t.Colors[m.Rows[2].Color])
 	}
-	swatch := "  "
-	if mat != 0 && m.mode != render.NoColor {
-		swatch = lipgloss.NewStyle().Foreground(palette.Mat(mat)[palette.Base]).Render("██")
+	// three cells, so a mixed variant like "autumn mix" shows each of its colors
+	swatch := "   "
+	if len(mats) > 0 && m.mode != render.NoColor {
+		swatch = ""
+		for i := range 3 {
+			swatch += lipgloss.NewStyle().Foreground(palette.Mat(mats[i%len(mats)])[palette.Base]).Render("█")
+		}
 	}
 	text := faint
 	if focused {

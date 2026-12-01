@@ -8,7 +8,6 @@ import (
 	"math/rand/v2"
 
 	"github.com/HighSkai/bitsai/internal/canvas"
-	"github.com/HighSkai/bitsai/internal/palette"
 	"github.com/HighSkai/bitsai/internal/parts"
 	"github.com/HighSkai/bitsai/internal/parts/branches"
 	"github.com/HighSkai/bitsai/internal/parts/pot"
@@ -41,6 +40,12 @@ var (
 // Compose draws t on a w×h canvas. If the tree would leave the canvas, it is
 // regrown with a smaller height budget instead of clipped, up to three tries.
 func Compose(t parts.Tree, w, h int) (*canvas.Canvas, *parts.Anchors) {
+	return compose(t, w, h, nil)
+}
+
+// compose is Compose with an optional stage hook that sees the canvas after
+// each part is stacked; the README's build-up images use it.
+func compose(t parts.Tree, w, h int, stage func(part int, c *canvas.Canvas)) (*canvas.Canvas, *parts.Anchors) {
 	budget := 1.0
 	for try := 1; ; try++ {
 		out, a := canvas.New(w, h), &parts.Anchors{}
@@ -51,16 +56,20 @@ func Compose(t parts.Tree, w, h int) (*canvas.Canvas, *parts.Anchors) {
 			g := &parts.Gen{C: canvas.New(w, h), A: a, Budget: budget,
 				R: rand.New(rand.NewPCG(uint64(p.Seed), uint64(i)<<8|uint64(p.Option)))}
 			if len(opt.Colors) > 0 {
-				g.Mat = palette.ID(opt.Colors[p.Color])
+				_, g.Mats = parts.Variant(opt.Colors[p.Color])
+				g.Mat = g.Mats[0]
 			}
 			opt.Generate(g)
 			canvas.Composite(out, g.C)
+			if stage != nil {
+				stage(i, out)
+			}
 		}
 		if !out.Clipped || try == 3 {
 			canvas.Despeckle(out)
 			return out, a
 		}
-		budget *= 0.85
+		budget *= 0.8
 	}
 }
 

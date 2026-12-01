@@ -15,6 +15,22 @@ func TestShiftedRampGetsLighterSlotBySlot(t *testing.T) {
 	}
 }
 
+// Every ramp must step from dark to light, or shading flips somewhere.
+func TestEveryRampGetsLighter(t *testing.T) {
+	luma := func(s uint8, r *Ramp) float64 {
+		c := r[s]
+		return 0.299*float64(c.R) + 0.587*float64(c.G) + 0.114*float64(c.B)
+	}
+	for _, name := range Names() {
+		r := Mat(ID(name))
+		for s := Outline; s < Highlight; s++ {
+			if luma(s, r) >= luma(s+1, r) {
+				t.Errorf("%s: slot %d (%v) is not darker than slot %d (%v)", name, s, r[s], s+1, r[s+1])
+			}
+		}
+	}
+}
+
 func TestXterm256(t *testing.T) {
 	if got := Xterm256(Hex("#5f87af")); got != 67 {
 		t.Errorf("cube color mapped to %d, want 67", got)

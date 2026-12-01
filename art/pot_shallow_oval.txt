@@ -1,0 +1,10 @@
+# Shallow Oval: a low tray whose sides curve in to two small feet.
+# Light from the top-left. Rows marked * drop away on the compact canvas.
+# left    mid  right
+056666    6    666540
+455555    5    555431
+033333    3    333210
+005444    4    443100  *
+000544    4    431000  *
+000033    3    331000
+000022    0    221000

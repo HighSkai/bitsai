@@ -1,0 +1,12 @@
+# Round Bowl: a wide mouth curving down to a foot ring; trees plant at the center.
+# Light from the top-left. Rows marked * drop away on the compact canvas.
+# left      mid  right
+05666666    6    66666540
+45555555    5    55555431
+03444444    4    44443310
+05444444    4    44433310  *
+00544444    4    44433100  *
+00054444    4    44331000  *
+00005444    4    43310000
+00000333    3    33100000
+00000222    2    22100000

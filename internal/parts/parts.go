@@ -5,8 +5,10 @@ package parts
 import (
 	"image"
 	"math/rand/v2"
+	"strings"
 
 	"github.com/HighSkai/bitsai/internal/canvas"
+	"github.com/HighSkai/bitsai/internal/palette"
 )
 
 // Draw order, back to front.
@@ -35,6 +37,7 @@ type Socket struct {
 
 type Tip struct {
 	X, Y, W, H float64 // pad center and half-size
+	SX, SY     float64 // a point on the branch under the pad, where twigs and leaves attach
 	Depth      int8
 	Back       bool // behind the trunk: drawn one ramp step darker
 }
@@ -67,12 +70,31 @@ type Gen struct {
 	C      *canvas.Canvas // this part's own layer
 	A      *Anchors
 	R      *rand.Rand
-	Mat    uint8   // the chosen color variant
+	Mat    uint8   // the chosen color variant's first material
+	Mats   []uint8 // all of the variant's materials
 	Budget float64 // shrinks when the tree would leave the canvas
 }
 
 type Option struct {
 	ID, Name string
-	Colors   []string // material names cycled with Tab; empty means inherit from the part below
+	// Colors are the variants cycled with Tab: a material name, or
+	// "name:mat+mat" to mix several. Empty means inherit from the part below.
+	Colors   []string
 	Generate func(g *Gen)
 }
+
+// Variant splits a color variant into its display name and materials.
+func Variant(s string) (string, []uint8) {
+	name, list, ok := strings.Cut(s, ":")
+	if !ok {
+		list = s
+	}
+	var ids []uint8
+	for _, m := range strings.Split(list, "+") {
+		ids = append(ids, palette.ID(m))
+	}
+	return name, ids
+}
+
+// Choose returns one of mats at random.
+func Choose(r *rand.Rand, mats []uint8) uint8 { return mats[r.IntN(len(mats))] }

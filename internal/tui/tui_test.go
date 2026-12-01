@@ -29,6 +29,9 @@ var (
 	esc      = tea.KeyPressMsg{Code: tea.KeyEscape}
 	tab      = tea.KeyPressMsg{Code: tea.KeyTab}
 	shiftTab = tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}
+	left     = tea.KeyPressMsg{Code: tea.KeyLeft}
+	right    = tea.KeyPressMsg{Code: tea.KeyRight}
+	down     = tea.KeyPressMsg{Code: tea.KeyDown}
 )
 
 func quits(cmd tea.Cmd) bool {
@@ -49,14 +52,40 @@ func TestBuildAndChangeATree(t *testing.T) {
 		t.Fatal("enter should open the builder on the first row")
 	}
 
+	// ←/→ cycle the focused row's options and wrap around at both ends
+	m, _ = press(t, m, down, down, down, down) // TOP
+	tops := len(compose.Categories[4].Options)
 	before := m.preview
+	m, _ = press(t, m, right)
+	if m.Rows[4].Option != 1 || m.preview == before {
+		t.Errorf("right should pick the next tree and redraw, got option %d", m.Rows[4].Option)
+	}
+	m, _ = press(t, m, left, left)
+	if m.Rows[4].Option != tops-1 {
+		t.Errorf("left from the first tree should wrap to the last (%d), got %d", tops-1, m.Rows[4].Option)
+	}
+	m, _ = press(t, m, key("l"), key("h"))
+	if m.Rows[4].Option != tops-1 {
+		t.Errorf("l then h should land back on %d, got %d", tops-1, m.Rows[4].Option)
+	}
+	m, _ = press(t, m, tab)
+	if m.Rows[4].Color != 1 {
+		t.Errorf("tab should pick the tree's next color")
+	}
+	m, _ = press(t, m, right) // the first tree has fewer colors; the color must stay valid
+	if c := m.Rows[4].Color; c >= len(compose.Categories[4].Options[0].Colors) {
+		t.Errorf("color %d is out of range after changing tree", c)
+	}
+	m, _ = press(t, m, key("k"), key("k"), key("k"), key("k"))
+
+	before = m.preview
 	m, _ = press(t, m, tab) // next pot glaze
 	if m.Rows[0].Color != 1 || m.preview == before {
 		t.Errorf("tab should change the glaze and redraw: color %d", m.Rows[0].Color)
 	}
 	m, _ = press(t, m, shiftTab, shiftTab)
-	if m.Rows[0].Color != 2 {
-		t.Errorf("shift+tab should wrap backwards to the last glaze, got %d", m.Rows[0].Color)
+	if last := len(compose.Categories[0].Options[0].Colors) - 1; m.Rows[0].Color != last {
+		t.Errorf("shift+tab should wrap backwards to the last glaze (%d), got %d", last, m.Rows[0].Color)
 	}
 
 	seed := m.Rows[0].Seed
@@ -108,7 +137,7 @@ func TestScreens(t *testing.T) {
 		if got.size != tc.size || strings.Contains(v, "bigger") != tc.tooSmall {
 			t.Errorf("%d×%d: canvas %v, too-small %v; want %v, %v", tc.w, tc.h, got.size, !tc.tooSmall, tc.size, tc.tooSmall)
 		}
-		if !tc.tooSmall && (!strings.Contains(v, "TRUNK") || !strings.Contains(v, "Informal Upright")) {
+		if trunk := compose.Categories[2].Options[got.Rows[2].Option].Name; !tc.tooSmall && (!strings.Contains(v, "TRUNK") || !strings.Contains(v, trunk)) {
 			t.Errorf("%d×%d: builder view is missing its rows:\n%s", tc.w, tc.h, v)
 		}
 	}
