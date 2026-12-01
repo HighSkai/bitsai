@@ -21,7 +21,7 @@ Pick a pot, soil, trunk, branch style and tree type, and a 16-bit bonsai redraws
 
 ## Highlights
 
-- **26 tree types, 64 colors.** Pines and junipers, autumn maples and ginkgo, cherry blossom, weeping willow, wisteria, azalea, fruiting crabapple and persimmon, snow pine and more, most in several colors.
+- **26 tree types, 11 pots, 65 colors.** Pines and junipers, autumn maples and ginkgo, cherry blossom, weeping willow, wisteria, azalea, fruiting crabapple and persimmon, snow pine and more, most in several colors.
 - **Pixels, not letters.** Every terminal cell draws two square pixels with the `▀` half-block in full color, so trees read like pixel art rather than `#` and `&` characters.
 - **Bonsai a grower would recognize.** Styles follow real bonsai practice: an informal upright curves in an S with a branch on the outside of each bend, a slanting tree's first branch grows opposite its lean, branches step shorter going up, and the pot is about two thirds as long as the tree is tall.
 - **Parts always fit.** Each part hands measured anchor points to the next, so any of the millions of combinations composes without floating or clipping.
@@ -80,14 +80,29 @@ The top row of the builder picks the tree type; `Tab` cycles its colors. Weeping
 
 ### Pots and soils
 
+Eleven pots: classic shapes, tall cascade pots for trees that spill, and fancy pots with scalloped rims, arched feet, painted bands and gold.
+
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/parts/classic-rectangle.png" width="210" alt="Classic Rectangle pot"><br><b>Classic Rectangle</b></td>
-<td align="center" width="33%"><img src="docs/parts/shallow-oval.png" width="210" alt="Shallow Oval pot"><br><b>Shallow Oval</b></td>
-<td align="center" width="33%"><img src="docs/parts/round-bowl.png" width="210" alt="Round Bowl pot"><br><b>Round Bowl</b></td>
+<td align="center" width="25%"><img src="docs/parts/classic-rectangle.png" width="180" alt="Classic Rectangle pot"><br><b>Classic Rectangle</b><br><sub>sharp corners, block feet</sub></td>
+<td align="center" width="25%"><img src="docs/parts/shallow-oval.png" width="180" alt="Shallow Oval pot"><br><b>Shallow Oval</b><br><sub>a low tray</sub></td>
+<td align="center" width="25%"><img src="docs/parts/round-bowl.png" width="180" alt="Round Bowl pot"><br><b>Round Bowl</b><br><sub>wide mouth, foot ring</sub></td>
+<td align="center" width="25%"><img src="docs/parts/drum.png" width="180" alt="Drum pot"><br><b>Drum</b><br><sub>straight sides, nail-head studs</sub></td>
 </tr>
 <tr>
-<td colspan="3" align="center"><img src="docs/parts/glazes.png" alt="The Classic Rectangle in all twelve glazes"><br><sub>12 glazes for every pot: celadon · unglazed brown · cobalt · red clay · purple clay · namako · oxblood · matte black · crackle white · ochre · moss glaze · slate</sub></td>
+<td align="center"><img src="docs/parts/hexagon.png" width="180" alt="Hexagon pot"><br><b>Hexagon</b><br><sub>three faces, ridged edges</sub></td>
+<td align="center"><img src="docs/parts/square-cascade.png" width="180" alt="Square Cascade pot"><br><b>Square Cascade</b><br><sub>tall and square</sub></td>
+<td align="center"><img src="docs/parts/round-cascade.png" width="180" alt="Round Cascade pot"><br><b>Round Cascade</b><br><sub>a tall cylinder</sub></td>
+<td align="center"><img src="docs/parts/lotus.png" width="180" alt="Lotus pot"><br><b>Lotus</b><br><sub>scalloped petal rim</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/parts/cloud-foot.png" width="180" alt="Cloud-Foot pot"><br><b>Cloud-Foot</b><br><sub>an oval on arched feet</sub></td>
+<td align="center"><img src="docs/parts/painted-porcelain.png" width="180" alt="Painted Porcelain pot"><br><b>Painted Porcelain</b><br><sub>cobalt zigzag band</sub></td>
+<td align="center"><img src="docs/parts/gilded-rectangle.png" width="180" alt="Gilded Rectangle pot"><br><b>Gilded Rectangle</b><br><sub>gold lip, band and feet</sub></td>
+<td></td>
+</tr>
+<tr>
+<td colspan="4" align="center"><img src="docs/parts/glazes.png" alt="The Classic Rectangle in all twelve glazes"><br><sub>12 glazes for every plain pot: celadon · unglazed brown · cobalt · red clay · purple clay · namako · oxblood · matte black · crackle white · ochre · moss glaze · slate<br>Painted Porcelain comes in porcelain, celadon and crackle white; Gilded Rectangle in matte black, oxblood, cobalt, namako and celadon</sub></td>
 </tr>
 </table>
 
@@ -192,9 +207,9 @@ Every tree is built bottom up by five generators. Each draws its own layer of pi
 <td width="38%"><img src="docs/how/1-pot.png" alt="Step 1: an empty shallow oval pot"></td>
 <td>
 
-**1 · Pot.** The pot is drawn first and sets the size budget for everything above it. Each pot is a hand-drawn template of ramp slots in [`art/`](art): its middle column repeats to stretch the pot to a seeded length (26–38 px on the full canvas), and rows marked `*` drop away on the compact canvas. The glaze turns slots into colors, a seed sprinkles glaze speckle, and a 1 px cast shadow sits under the foot.
+**1 · Pot.** The pot is drawn first and sets the size budget for everything above it. Each pot is a hand-drawn template of ramp slots in [`art/`](art): its middle column repeats to stretch the pot to a seeded length, and rows marked `*` repeat to make cascade pots tall or drop away on the compact canvas. The glaze turns slots into colors (fancy pots add a second material for gold bands and painted patterns), a seed sprinkles glaze speckle, and a 1 px cast shadow sits under the foot.
 
-*Hands on:* the rim height, the opening, and the planting point: one third of the way along for rectangles and ovals, the center for bowls.
+*Hands on:* the rim height, the opening, and the planting point: one third of the way along for rectangles and ovals, the center for round, hexagonal and cascade pots.
 
 </td>
 </tr>
@@ -212,7 +227,7 @@ Every tree is built bottom up by five generators. Each draws its own layer of pi
 <td><img src="docs/how/3-trunk.png" alt="Step 3: an S-curved trunk rising from the moss"></td>
 <td>
 
-**3 · Trunk.** The trunk is a tapered curve through 7–10 control points, smoothed with a Catmull-Rom spline. The tree's height budget is 1.5× the pot's length, and the trunk's base is as thick as the pot is deep, with a root flare and two surface roots. Each style moves the control points differently: alternating bends for informal upright, almost none for formal upright, a steady lean for slanting, many small crooks on a thin trunk for literati.
+**3 · Trunk.** The trunk is a tapered curve through 7–10 control points, smoothed with a Catmull-Rom spline. The tree's height budget is 1.5× the pot's length (or its height, for cascade pots), and the trunk's base is as thick as the pot is deep (capped for tall cascade pots), with a root flare and two surface roots that hug the soil. Each style moves the control points differently: alternating bends for informal upright, almost none for formal upright, a steady lean for slanting, many small crooks on a thin trunk for literati.
 
 Every pixel is shaded by which way the trunk's surface faces the top-left light, seeded dashes add bark texture, and anything below the soil line is erased.
 
@@ -252,7 +267,7 @@ Accents are stamped inside the pad, never past its edge, so nothing floats: 2 px
 <td><img src="docs/how/ramps.png" alt="Ten color ramps, each from outline to highlight"></td>
 <td>
 
-**Color and light.** Every material has a ramp of six steps: outline, deep, shade, base, light, highlight. Most ramps are built from one base color by hue shifting the way pixel artists do by hand: lights drift toward yellow, darks toward blue-purple. A test checks that all 64 ramps step evenly from dark to light.
+**Color and light.** Every material has a ramp of six steps: outline, deep, shade, base, light, highlight. Most ramps are built from one base color by hue shifting the way pixel artists do by hand: lights drift toward yellow, darks toward blue-purple. A test checks that all 65 ramps step evenly from dark to light.
 
 *Shown, top to bottom:* pine foliage, cherry blossom, crimson, gold, willow green, pine bark, birch, celadon, cobalt and akadama.
 
@@ -312,10 +327,10 @@ bitsai is in early development. The engine is complete end to end; most of the r
 | ✅ | Color ramps, stretchable hand-drawn templates |
 | ✅ | Parts composed through anchors; `print`, `random`, `export` |
 | ✅ | Interactive builder with welcome, too-small and compact modes |
-| ✅ | 26 tree types, 5 branch styles, 4 trunks, 5 soils, 3 pots, 64 colors |
+| ✅ | 26 tree types, 5 branch styles, 4 trunks, 5 soils, 11 pots, 65 colors |
 | ⬜ | Option strip and an all-options grid in the builder |
 | ⬜ | Harmonious Randomize with locks and glaze matching |
-| ⬜ | More shapes: cascade, twin-trunk and forest plantings; drum, hexagon and cascade pots |
+| ⬜ | More shapes: cascade, twin-trunk and forest plantings; crescent, rock slab and training-box pots |
 | ⬜ | Finish screen with generated names, `.ans` export, copy to clipboard |
 | ⬜ | ASCII mode, mouse support, release builds and packages |
 

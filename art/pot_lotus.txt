@@ -1,0 +1,9 @@
+# Lotus: a scalloped rim of petal tips over a bowl drawn as petals.
+# left   mid   right
+00056    0660  65000
+05666    6666  66650
+45555    5555  55541
+03444    4443  44310
+00544    4443  43100  *
+00054    4443  31000  *
+00022    2222  21000

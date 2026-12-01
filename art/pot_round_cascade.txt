@@ -1,0 +1,10 @@
+# Round Cascade: a tall cylinder with a rolled lip and a foot ring.
+# left  mid  right
+0566    6    6650
+4555    5    5541
+0333    3    3310
+5444    4    4331  *
+5444    4    4331  *
+0544    4    4310
+0033    3    3100
+0022    2    2100

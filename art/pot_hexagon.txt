@@ -1,0 +1,11 @@
+# Hexagon: three faces show, split by a lit ridge on the left and a dark
+# ridge on the right, with feet under the ridges.
+# left   mid  right
+56666    6    66541
+45555    5    55431
+03333    3    33210
+05556    4    23310  *
+05556    4    23310  *
+05556    4    23310  *
+04445    3    22210
+00022    0    22000

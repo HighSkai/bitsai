@@ -24,10 +24,12 @@ type style struct {
 func (s style) generate(g *parts.Gen) {
 	a, r, c := g.A, g.R, g.C
 	bx, by := float64(a.Base.X)+0.5, float64(a.Base.Y)+1
-	// pot length is about 2/3 of tree height
-	a.TreeH = math.Min(1.5*float64(a.PotR-a.PotL+1), by-2) * g.Budget
+	// the pot is about 2/3 of the tree's height (its length, or its height for tall cascade pots)
+	a.TreeH = math.Min(1.5*float64(max(a.PotR-a.PotL+1, a.PotH)), by-2) * g.Budget
 	h := a.TreeH * s.height
-	r0 := s.thick * float64(a.PotH) / 2 // trunk as thick as the pot is deep
+	// trunk as thick as the pot is deep, but no thicker than the deepest
+	// ordinary pot or half the opening, so tall cascade pots stay in proportion
+	r0 := s.thick * float64(min(a.PotH, 9, (a.OpenR-a.OpenL)/2)) / 2
 	amp := h * s.amp * (1 + 0.6*r.Float64())
 	side := float64(1 - 2*r.IntN(2))
 	// slanting trees lean toward the open side of the pot, and their first
@@ -64,10 +66,16 @@ func (s style) generate(g *parts.Gen) {
 		}
 	}
 	canvas.Tube(c, path, g.Mat, parts.DepthTrunk)
-	for _, d := range []float64{-1, 1} { // surface roots, kept inside the soil
+	for _, d := range []float64{-1, 1} { // surface roots that hug the soil, kept inside the pot
 		ex := int(math.Round(bx + d*r0*(2+r.Float64())))
 		ex = max(a.OpenL+2, min(a.OpenR-2, ex))
-		canvas.Tube(c, []canvas.P{{X: bx, Y: by - 2, R: r0 * 0.5}, {X: float64(ex) + 0.5, Y: float64(a.Ground(ex)) + 0.5, R: 0.6}}, g.Mat, parts.DepthTrunk)
+		n := max(1, int(math.Abs(float64(ex)+0.5-bx)))
+		var root []canvas.P
+		for k := 0; k <= n; k++ {
+			x, t := bx+d*float64(k), float64(k)/float64(n)
+			root = append(root, canvas.P{X: x, Y: float64(a.Ground(int(math.Floor(x)))) + 0.5, R: r0*0.5*(1-t) + 0.6*t})
+		}
+		canvas.Tube(c, root, g.Mat, parts.DepthTrunk)
 	}
 	// bark texture: short darker dashes on the lit and base faces; birch gets dark marks
 	birch := g.Mat == palette.ID("birch")

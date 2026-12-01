@@ -160,7 +160,9 @@ func (t Template) Fit(h int) Template {
 	return out
 }
 
-func (t Template) Stamp(c *Canvas, x0, y0, w int, mat uint8, depth int8) {
+// Stamp draws t w pixels wide. Slots 1–6 paint in mat; 7, 8 and 9 paint in
+// accent as shade, base and highlight, for gold bands and painted patterns.
+func (t Template) Stamp(c *Canvas, x0, y0, w int, mat, accent uint8, depth int8) {
 	for y := range t.Left {
 		row := append([]uint8{}, t.Left[y]...)
 		for len(t.Mid[y]) > 0 && len(row) < w-len(t.Right[y]) {
@@ -168,7 +170,10 @@ func (t Template) Stamp(c *Canvas, x0, y0, w int, mat uint8, depth int8) {
 		}
 		row = append(row, t.Right[y]...)
 		for x, s := range row {
-			if s != 0 {
+			switch {
+			case s >= 7:
+				c.Set(x0+x, y0+y, accent, [...]uint8{palette.Shade, palette.Base, palette.Highlight}[s-7], depth)
+			case s != 0:
 				c.Set(x0+x, y0+y, mat, s, depth)
 			}
 		}

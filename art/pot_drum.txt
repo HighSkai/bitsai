@@ -1,0 +1,11 @@
+# Drum: straight sides, nail-head studs below the lip and above the base.
+# A stud is a lit pixel with its shadow beside it, every four pixels.
+# left  mid   right
+056    6666  650
+455    5555  541
+544    6244  431
+544    4444  431  *
+544    4444  431  *
+544    6244  431
+433    3333  321
+022    0000  220

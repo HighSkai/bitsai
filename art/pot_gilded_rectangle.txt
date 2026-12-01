@@ -1,0 +1,11 @@
+# Gilded Rectangle: a classic rectangle with a gold lip, a gold band near
+# the base and gold feet (slots 7-9 are the gold).
+# left   mid  right
+89999    9    99871
+78888    8    88771
+03333    3    33210
+05444    4    43310  *
+05444    4    43310  *
+08888    8    88710
+04333    3    33210
+00888    0    88700

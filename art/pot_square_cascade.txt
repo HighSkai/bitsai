@@ -1,0 +1,11 @@
+# Square Cascade: a tall square pot, two to three times taller than wide,
+# for trees that spill down. Body rows marked * repeat to make it tall.
+# left  mid  right
+5666    6    6541
+4555    5    5431
+0333    3    3310
+0544    4    3310  *
+0544    4    3310  *
+0444    4    3310  *
+0433    3    3210
+0220    0    0220

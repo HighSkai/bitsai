@@ -96,6 +96,7 @@ var mats = []Material{
 	{"oxblood", Shifted("#7A1F22")},
 	{"matte black", Shifted("#2B2A2C")},
 	{"crackle white", R("#FAF7EF", "#EDE8DA", "#D9D2BF", "#B8AF98", "#8C836E", "#5E5747")},
+	{"porcelain", R("#FFFFFF", "#F2F5F8", "#DCE3EA", "#B7C3CF", "#8794A3", "#56606E")},
 	{"ochre", Shifted("#C08A2E")},
 	{"moss glaze", Shifted("#5E7A3A")},
 	{"slate", Shifted("#5A6470")},

@@ -78,21 +78,21 @@ func pick(cat int, id, colorName string, seed int) parts.Pick {
 // One tree per type, in a pairing that suits it.
 var gallery = []spec{
 	{top: "cloud-pads", color: "pine green", glaze: "unglazed brown"},
-	{top: "juniper", color: "blue-green", pot: "shallow-oval", glaze: "slate", soil: "mountain-moss", bark: "juniper bark"},
+	{top: "juniper", color: "blue-green", pot: "hexagon", glaze: "slate", soil: "mountain-moss", bark: "juniper bark"},
 	{top: "ficus", color: "variegated", pot: "round-bowl", glaze: "crackle white", bark: "ficus grey"},
 	{top: "chinese-elm", color: "fresh green", pot: "shallow-oval", glaze: "ochre", soil: "mountain-moss", bark: "elm bark"},
 	{top: "olive", color: "silver-green", glaze: "red clay", trunk: "slanting", bark: "maple grey"},
 	{top: "fukien-tea", color: "dark leaf", pot: "round-bowl", glaze: "cobalt", soil: "mountain-moss", bark: "ficus grey"},
-	{top: "japanese-maple", color: "crimson", pot: "shallow-oval", glaze: "crackle white", soil: "mountain-moss", bark: "maple grey"},
+	{top: "japanese-maple", color: "crimson", pot: "gilded-rectangle", glaze: "matte black", soil: "mountain-moss", bark: "maple grey"},
 	{top: "trident-maple", color: "autumn mix", glaze: "namako", bark: "maple grey"},
 	{top: "ginkgo", color: "gold", glaze: "matte black", trunk: "formal-upright", bark: "elm bark"},
 	{top: "beech", color: "copper", pot: "shallow-oval", glaze: "slate", soil: "mountain-moss", bark: "maple grey"},
 	{top: "larch", color: "gold", pot: "round-bowl", glaze: "unglazed brown", trunk: "literati", branches: "sparse-literati"},
-	{top: "cherry-blossom", color: "pale pink", pot: "round-bowl", glaze: "matte black", soil: "mountain-moss", bark: "cherry bark"},
-	{top: "weeping-cherry", color: "deep pink", glaze: "crackle white", soil: "mountain-moss", bark: "cherry bark", branches: "weeping"},
-	{top: "weeping-willow", color: "willow green", pot: "shallow-oval", glaze: "namako", soil: "mountain-moss", bark: "elm bark", branches: "weeping"},
-	{top: "wisteria", color: "lilac", glaze: "ochre", bark: "elm bark"},
-	{top: "azalea", color: "magenta", pot: "shallow-oval", soil: "mountain-moss", bark: "elm bark"},
+	{top: "cherry-blossom", color: "pale pink", pot: "painted-porcelain", glaze: "porcelain", soil: "mountain-moss", bark: "cherry bark"},
+	{top: "weeping-cherry", color: "deep pink", pot: "square-cascade", glaze: "crackle white", soil: "mountain-moss", bark: "cherry bark", branches: "weeping"},
+	{top: "weeping-willow", color: "willow green", pot: "round-cascade", glaze: "namako", soil: "mountain-moss", bark: "elm bark", branches: "weeping"},
+	{top: "wisteria", color: "lilac", pot: "lotus", glaze: "ochre", bark: "elm bark"},
+	{top: "azalea", color: "magenta", pot: "cloud-foot", soil: "mountain-moss", bark: "elm bark"},
 	{top: "bougainvillea", color: "hot pink", glaze: "crackle white", trunk: "slanting", bark: "elm bark"},
 	{top: "ume-plum", color: "pink", pot: "round-bowl", glaze: "slate", bark: "cherry bark"},
 	{top: "jacaranda", color: "violet-blue", glaze: "ochre", bark: "maple grey", branches: "upswept"},
@@ -101,7 +101,7 @@ var gallery = []spec{
 	{top: "persimmon", color: "persimmon", pot: "round-bowl", glaze: "slate", bark: "elm bark"},
 	{top: "pomegranate", color: "red", glaze: "crackle white", trunk: "slanting"},
 	{top: "pyracantha", color: "orange", glaze: "cobalt", bark: "elm bark", branches: "horizontal-shelves"},
-	{top: "snow-pine", color: "pine green", glaze: "matte black", soil: "snow", trunk: "formal-upright"},
+	{top: "snow-pine", color: "pine green", pot: "drum", glaze: "matte black", soil: "snow", trunk: "formal-upright"},
 	{top: "winter-bare", color: "red buds", pot: "shallow-oval", glaze: "crackle white", soil: "snow", bark: "birch"},
 }
 
@@ -122,7 +122,7 @@ func (d docs) gallery() {
 }
 
 func (d docs) partGalleries() {
-	potCrop := image.Rect(10, 46, 54, 64)
+	potCrop := image.Rect(8, 34, 56, 64) // tall enough for the cascade pots
 	// each part is shown as the tree stood once that part was stacked, so
 	// foliage drawn later never hides it
 	one := func(cat, upTo int, crop image.Rectangle, scale int, base spec) {
@@ -131,6 +131,7 @@ func (d docs) partGalleries() {
 			switch cat {
 			case 0:
 				s.pot = o.ID
+				s.glaze, _ = parts.Variant(o.Colors[0]) // each pot in its own first color
 			case 1:
 				s.soil = o.ID
 			case 2:

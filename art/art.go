@@ -1,7 +1,8 @@
 // Package art holds the hand-drawn templates, embedded into the binary.
 //
 // A template is a text grid of ramp slots, one digit per pixel:
-// 0 empty, 1 outline, 2 deep, 3 shade, 4 base, 5 light, 6 highlight.
+// 0 empty, 1 outline, 2 deep, 3 shade, 4 base, 5 light, 6 highlight, and
+// 7, 8, 9 for the shade, base and highlight of an accent (gold, cobalt paint).
 // Each row is "left middle right"; the middle repeats to stretch the sprite.
 // A row with a single field does not stretch. A trailing "*" marks a row
 // that may repeat or drop to fit a smaller or larger canvas.
@@ -52,8 +53,8 @@ func Template(name string) canvas.Template {
 func slots(name, s string) []uint8 {
 	out := make([]uint8, len(s))
 	for i := range len(s) {
-		if s[i] < '0' || s[i] > '6' {
-			panic("art: " + name + ": slot digits are 0-6, got " + s)
+		if s[i] < '0' || s[i] > '9' {
+			panic("art: " + name + ": slot digits are 0-9, got " + s)
 		}
 		out[i] = s[i] - '0'
 	}
