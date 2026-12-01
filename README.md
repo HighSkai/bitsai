@@ -89,7 +89,7 @@ bitsai print --seed BTS-203HC-02W00-9T008-H01ST
 Parts are generated bottom up. Each one draws its own layer and hands measured anchors to the next:
 
 ```mermaid
-flowchart LR
+flowchart TB
     Pot -- "rim, opening, planting point" --> Soil
     Soil -- "surface, trunk base" --> Trunk
     Trunk -- "sockets, apex, height budget" --> Branches
