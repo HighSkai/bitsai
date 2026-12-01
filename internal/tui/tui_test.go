@@ -1,0 +1,120 @@
+package tui
+
+import (
+	"image"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/HighSkai/bitsai/internal/compose"
+	"github.com/HighSkai/bitsai/internal/render"
+)
+
+func press(t *testing.T, m Model, keys ...tea.KeyPressMsg) (Model, tea.Cmd) {
+	t.Helper()
+	var cmd tea.Cmd
+	for _, k := range keys {
+		var next tea.Model
+		next, cmd = m.Update(k)
+		m = next.(Model)
+	}
+	return m, cmd
+}
+
+func key(s string) tea.KeyPressMsg { return tea.KeyPressMsg{Code: rune(s[0]), Text: s} }
+
+var (
+	enter    = tea.KeyPressMsg{Code: tea.KeyEnter}
+	esc      = tea.KeyPressMsg{Code: tea.KeyEscape}
+	tab      = tea.KeyPressMsg{Code: tea.KeyTab}
+	shiftTab = tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}
+)
+
+func quits(cmd tea.Cmd) bool {
+	if cmd == nil {
+		return false
+	}
+	_, ok := cmd().(tea.QuitMsg)
+	return ok
+}
+
+func TestBuildAndChangeATree(t *testing.T) {
+	m := New("test", render.TrueColor, nil, false)
+	if m.building {
+		t.Fatal("should open on the welcome box")
+	}
+	m, _ = press(t, m, enter)
+	if !m.building || m.Focus != 0 {
+		t.Fatal("enter should open the builder on the first row")
+	}
+
+	before := m.preview
+	m, _ = press(t, m, tab) // next pot glaze
+	if m.Rows[0].Color != 1 || m.preview == before {
+		t.Errorf("tab should change the glaze and redraw: color %d", m.Rows[0].Color)
+	}
+	m, _ = press(t, m, shiftTab, shiftTab)
+	if m.Rows[0].Color != 2 {
+		t.Errorf("shift+tab should wrap backwards to the last glaze, got %d", m.Rows[0].Color)
+	}
+
+	seed := m.Rows[0].Seed
+	m, _ = press(t, m, key("r"))
+	if m.Rows[0].Seed == seed {
+		t.Error("r should re-roll the seed")
+	}
+
+	m, _ = press(t, m, enter, enter)
+	if !m.Rows[0].Confirmed || !m.Rows[1].Confirmed || m.Focus != 2 {
+		t.Errorf("enter should confirm and move down: focus %d", m.Focus)
+	}
+	m, _ = press(t, m, esc)
+	if m.Focus != 1 || m.Rows[1].Confirmed {
+		t.Errorf("esc should go back up and reopen that row: focus %d", m.Focus)
+	}
+
+	m, _ = press(t, m, esc)
+	m, cmd := press(t, m, esc)
+	if !m.askQuit || quits(cmd) {
+		t.Fatal("esc on the first row should ask before quitting")
+	}
+	m, cmd = press(t, m, key("n"))
+	if m.askQuit || quits(cmd) {
+		t.Fatal("n should cancel quitting")
+	}
+	_, cmd = press(t, m, key("q"))
+	if !quits(cmd) {
+		t.Fatal("q should quit")
+	}
+}
+
+func TestScreens(t *testing.T) {
+	m := New("test", render.TrueColor, nil, false)
+	m, _ = press(t, m, key("r")) // random tree straight from the welcome box
+
+	for _, tc := range []struct {
+		w, h     int
+		size     image.Point
+		tooSmall bool
+	}{
+		{200, 60, compose.Default, false},
+		{120, 30, compose.Compact, false}, // the Claude terminal panel
+		{80, 24, compose.Compact, true},
+	} {
+		next, _ := m.Update(tea.WindowSizeMsg{Width: tc.w, Height: tc.h})
+		got := next.(Model)
+		v := got.View().Content
+		if got.size != tc.size || strings.Contains(v, "bigger") != tc.tooSmall {
+			t.Errorf("%d×%d: canvas %v, too-small %v; want %v, %v", tc.w, tc.h, got.size, !tc.tooSmall, tc.size, tc.tooSmall)
+		}
+		if !tc.tooSmall && (!strings.Contains(v, "TRUNK") || !strings.Contains(v, "Informal Upright")) {
+			t.Errorf("%d×%d: builder view is missing its rows:\n%s", tc.w, tc.h, v)
+		}
+	}
+
+	forced, _ := New("test", render.TrueColor, nil, true).Update(tea.WindowSizeMsg{Width: 200, Height: 60})
+	if forced.(Model).size != compose.Compact {
+		t.Error("--compact should keep the compact canvas in a big window")
+	}
+}

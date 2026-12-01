@@ -1,0 +1,12 @@
+# Classic Rectangle: sharp corners, a lip band, thick walls, block feet.
+# Light from the top-left: lit lip, shaded right side, deep feet.
+# Body rows marked * drop away on the compact canvas.
+# left  mid  right
+56666  6  66541
+45555  5  55431
+03333  3  33210
+05444  4  43310  *
+05444  4  43310  *
+05444  4  43310  *
+04333  3  33210
+00222  0  22100

@@ -1,0 +1,11 @@
+# build output
+/bitsai
+/bitsai.exe
+/bitsai.exe~
+/dist/
+
+# local planning notes, kept out of the repo
+/Bonsai CLI*Build Plan.md
+
+# art review contact sheets
+/sheet*.png
