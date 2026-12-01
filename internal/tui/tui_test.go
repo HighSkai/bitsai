@@ -2,6 +2,7 @@ package tui
 
 import (
 	"image"
+	"math/rand/v2"
 	"strings"
 	"testing"
 
@@ -31,7 +32,7 @@ var (
 	shiftTab = tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}
 	left     = tea.KeyPressMsg{Code: tea.KeyLeft}
 	right    = tea.KeyPressMsg{Code: tea.KeyRight}
-	down     = tea.KeyPressMsg{Code: tea.KeyDown}
+	up       = tea.KeyPressMsg{Code: tea.KeyUp}
 )
 
 func quits(cmd tea.Cmd) bool {
@@ -53,7 +54,7 @@ func TestBuildAndChangeATree(t *testing.T) {
 	}
 
 	// ←/→ cycle the focused row's options and wrap around at both ends
-	m, _ = press(t, m, down, down, down, down) // TOP
+	m, _ = press(t, m, up, up, up, up) // TOP sits at the top of the panel
 	tops := len(compose.Categories[4].Options)
 	before := m.preview
 	m, _ = press(t, m, right)
@@ -76,7 +77,7 @@ func TestBuildAndChangeATree(t *testing.T) {
 	if c := m.Rows[4].Color; c >= len(compose.Categories[4].Options[0].Colors) {
 		t.Errorf("color %d is out of range after changing tree", c)
 	}
-	m, _ = press(t, m, key("k"), key("k"), key("k"), key("k"))
+	m, _ = press(t, m, key("j"), key("j"), key("j"), key("j")) // back down to the pot
 
 	before = m.preview
 	m, _ = press(t, m, tab) // next pot glaze
@@ -145,5 +146,30 @@ func TestScreens(t *testing.T) {
 	forced, _ := New("test", render.TrueColor, nil, true).Update(tea.WindowSizeMsg{Width: 200, Height: 60})
 	if forced.(Model).size != compose.Compact {
 		t.Error("--compact should keep the compact canvas in a big window")
+	}
+}
+
+// The rows read bottom up like the tree, each level with its part.
+func TestRowsLineUpWithTheirParts(t *testing.T) {
+	r := rand.New(rand.NewPCG(5, 6))
+	for _, size := range []image.Point{compose.Default, compose.Compact} {
+		h := (size.Y + 1) / 2
+		for range 300 {
+			tree := compose.Random(r)
+			_, a := compose.Compose(tree, size.X, size.Y)
+			l := rowLines(a, h)
+			if l[4] < 0 || l[0] > h-2 {
+				t.Fatalf("%v %+v: rows %v run off a %d-line preview", size, tree, l, h)
+			}
+			for i := 1; i < 5; i++ {
+				if l[i] > l[i-1]-3 {
+					t.Fatalf("%v %+v: rows %v are out of order or overlap", size, tree, l)
+				}
+			}
+			// the pot's row starts on one of the pot's own lines
+			if top, bottom := a.RimY/2, (a.RimY+a.PotH-1)/2; l[0] < top || l[0] > bottom {
+				t.Errorf("%v %+v: pot row on line %d, pot spans lines %d-%d", size, tree, l[0], top, bottom)
+			}
+		}
 	}
 }

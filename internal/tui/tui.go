@@ -5,6 +5,7 @@ package tui
 import (
 	"fmt"
 	"image"
+	"math"
 	"math/rand/v2"
 	"strings"
 
@@ -34,6 +35,7 @@ type Model struct {
 	size         image.Point // preview canvas in pixels
 	drawn        parts.Tree
 	preview      string
+	lines        [5]int // the preview line each part's row sits on
 	optionWidth  int
 }
 
@@ -72,8 +74,48 @@ func (m Model) Tree() parts.Tree {
 // every keypress can afford one.
 func (m *Model) draw() {
 	m.drawn = m.Tree()
-	c, _ := compose.Compose(m.drawn, m.size.X, m.size.Y)
+	c, a := compose.Compose(m.drawn, m.size.X, m.size.Y)
 	m.preview = lipgloss.PlaceHorizontal(m.size.X, lipgloss.Left, strings.TrimSuffix(render.ANSI(c, m.mode), "\n"))
+	m.lines = rowLines(a, (m.size.Y+1)/2)
+}
+
+// rowLines puts each part's row level with that part in the preview (a
+// terminal line holds two pixel rows), so the rows read bottom up like the
+// tree: pot, soil, trunk, branches, top. Rows are two lines tall and kept a
+// line apart, nudged as little as needed to fit.
+func rowLines(a *parts.Anchors, height int) [5]int {
+	lowest := float64(a.Apex.Y) // the lowest branch socket, where the bare trunk ends
+	for _, s := range a.Sockets {
+		lowest = math.Max(lowest, s.Y)
+	}
+	apex := a.Tips[len(a.Tips)-1] // the branches add the apex pad last
+	branches := (lowest + apex.Y) / 2
+	if side := a.Tips[:len(a.Tips)-1]; len(side) > 0 {
+		branches = 0
+		for _, t := range side {
+			branches += t.Y / float64(len(side))
+		}
+	}
+	y := [5]float64{
+		float64(a.RimY) + float64(a.PotH)/2,
+		float64(a.Base.Y+a.RimY) / 2,
+		(float64(a.Base.Y) + lowest) / 2,
+		branches,
+		apex.Y,
+	}
+	var l [5]int
+	for i := range l {
+		l[i] = int(y[i]) / 2
+	}
+	l[4] = max(l[4], 0)
+	for i := 3; i >= 0; i-- { // top down: no row starts inside the one above
+		l[i] = max(l[i], l[i+1]+3)
+	}
+	l[0] = min(l[0], height-2)
+	for i := 1; i < 5; i++ { // bottom up: and none runs off the bottom
+		l[i] = min(l[i], l[i-1]-3)
+	}
+	return l
 }
 
 // fits reports whether the builder fits the window with a preview canvas of
@@ -152,10 +194,10 @@ func (m *Model) key(k string) tea.Cmd {
 		if row.Color >= max(1, len(opts[row.Option].Colors)) {
 			row.Color = 0
 		}
-	case "up", "k":
-		m.Focus = max(0, m.Focus-1)
-	case "down", "j":
+	case "up", "k": // rows run bottom up, pot at the bottom, so up means toward the top
 		m.Focus = min(len(m.Rows)-1, m.Focus+1)
+	case "down", "j":
+		m.Focus = max(0, m.Focus-1)
 	case "enter":
 		row.Confirmed = true
 		m.Focus = min(len(m.Rows)-1, m.Focus+1) // the finish screen arrives in phase 8
@@ -204,7 +246,7 @@ func (m Model) welcome() string {
 		"pixel-art bonsai for your terminal",
 		"",
 		"←/→  change the part in a row",
-		"enter  confirm it and move to the next",
+		"enter  confirm it and move up to the next part",
 		"r  re-roll a fresh variation",
 		"",
 		faint.Render("enter start   r random tree   q quit"),
@@ -213,17 +255,21 @@ func (m Model) welcome() string {
 }
 
 func (m Model) builder() string {
-	var rows []string
-	for i, r := range m.Rows {
-		rows = append(rows, m.row(i, r), "")
-	}
-	panel := lipgloss.NewStyle().Padding(0, 2).Render(strings.Join(rows, "\n"))
 	h := lipgloss.Height(m.preview)
+	lines := make([]string, h)
+	for i, r := range m.Rows {
+		for j, s := range strings.Split(m.row(i, r), "\n") {
+			if at := m.lines[i] + j; at >= 0 && at < h {
+				lines[at] = s
+			}
+		}
+	}
+	panel := lipgloss.NewStyle().Padding(0, 2).Render(strings.Join(lines, "\n"))
 	divider := frame.Render(strings.TrimSuffix(strings.Repeat("│\n", h), "\n"))
 	body := lipgloss.JoinHorizontal(lipgloss.Top,
 		lipgloss.NewStyle().Padding(0, 1).Render(m.preview),
 		divider,
-		lipgloss.PlaceVertical(h, lipgloss.Center, panel))
+		panel)
 	// Lip Gloss borders have no title, so the top edge is drawn by hand
 	box := lipgloss.NewStyle().Border(lipgloss.RoundedBorder(), false, true, true, true).
 		BorderForeground(lipgloss.Color("8")).Render(body)

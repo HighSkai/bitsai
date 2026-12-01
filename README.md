@@ -159,14 +159,14 @@ flags:
 
 ### The builder
 
-The live preview sits on the left and the five part rows on the right, all always on screen. Each row shows its option, its position (`3/26`), a swatch of its colors and its variation seed.
+The live preview sits on the left. The five part rows sit on the right, each level with its part: the pot row beside the pot, the soil row beside the soil, up to the top row beside the crown. You build bottom up, from the pot. Each row shows its option, its position (`3/26`), a swatch of its colors and its variation seed.
 
 | Key | Action |
 | --- | --- |
 | `←` `→` or `h` `l` | Previous / next option in the focused row |
-| `↑` `↓` or `k` `j` | Move between rows |
-| `Enter` | Confirm the row and move to the next one |
-| `Esc` | Go back one row; on the first row, ask before quitting |
+| `↑` `↓` or `k` `j` | Move up toward the top, or down toward the pot |
+| `Enter` | Confirm the row and move up to the next part |
+| `Esc` | Go back down one row; on the pot, ask before quitting |
 | `r` | Re-roll a fresh variation of the same option |
 | `Tab` / `Shift+Tab` | Next / previous color |
 | `q` or `Ctrl+C` | Quit |
