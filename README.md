@@ -21,7 +21,7 @@ Pick a pot, soil, bonsai style, branches and tree type, and a 16-bit bonsai redr
 
 ## Highlights
 
-- **26 tree types, 14 bonsai styles, 11 pots, 67 colors.** Pines and junipers, autumn maples and ginkgo, cherry blossom, weeping willow, wisteria, azalea, fruiting crabapple and persimmon, snow pine and more, grown as uprights, cascades, clumps, forests, rafts or over a rock.
+- **26 tree types, 14 bonsai styles, 11 pots, 14 soils, 74 colors.** Pines and junipers, autumn maples and ginkgo, cherry blossom, weeping willow, wisteria, azalea, fruiting crabapple and persimmon, snow pine and more, grown as uprights, cascades, clumps, forests, rafts or over a rock.
 - **Pixels, not letters.** Every terminal cell draws two square pixels with the `▀` half-block in full color, so trees read like pixel art rather than `#` and `&` characters.
 - **Bonsai a grower would recognize.** Styles follow real bonsai practice: an informal upright curves in an S with a branch on the outside of each bend, a slanting tree's first branch grows opposite its lean, a cascade spills over the rim and falls beside the pot, a forest puts its tallest tree at the planting point, branches step shorter going up, and the pot is about two thirds as long as the tree is tall.
 - **Parts always fit.** Each part hands measured anchor points to the next, so any of the millions of combinations composes without floating or clipping.
@@ -154,13 +154,29 @@ Eleven pots: classic shapes, tall cascade pots for trees that spill, and fancy p
 </tr>
 </table>
 
+Fourteen top dressings: bonsai grits and gravels, and moss on its own or scattered with fallen leaves, petals or tiny flowers. Moss soils come in light and deep green.
+
 <table>
 <tr>
-<td align="center" valign="top" width="20%"><img src="docs/parts/akadama.png" width="150" alt="Akadama soil"><br><b>Akadama</b></td>
-<td align="center" valign="top" width="20%"><img src="docs/parts/mountain-moss.png" width="150" alt="Mountain Moss soil"><br><b>Mountain Moss</b></td>
-<td align="center" valign="top" width="20%"><img src="docs/parts/lava-rock.png" width="150" alt="Lava Rock soil"><br><b>Lava Rock</b></td>
-<td align="center" valign="top" width="20%"><img src="docs/parts/pumice-mix.png" width="150" alt="Pumice Mix soil"><br><b>Pumice Mix</b></td>
-<td align="center" valign="top" width="20%"><img src="docs/parts/snow.png" width="150" alt="Snow"><br><b>Snow</b></td>
+<td align="center" valign="top" width="20%"><img src="docs/parts/akadama.png" width="150" alt="Akadama soil"><br><b>Akadama</b><br><sub>red-brown clay grit</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/parts/mountain-moss.png" width="150" alt="Mountain Moss soil"><br><b>Mountain Moss</b><br><sub>a lit cushion of moss</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/parts/lava-rock.png" width="150" alt="Lava Rock soil"><br><b>Lava Rock</b><br><sub>dark volcanic grit</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/parts/pumice-mix.png" width="150" alt="Pumice Mix soil"><br><b>Pumice Mix</b><br><sub>akadama with pale pumice</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/parts/snow.png" width="150" alt="Snow soil"><br><b>Snow</b><br><sub>a deep, bright drift</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/parts/kanuma.png" width="150" alt="Kanuma soil"><br><b>Kanuma</b><br><sub>yellow grit for azaleas, or brown kiryu</sub></td>
+<td align="center" valign="top"><img src="docs/parts/river-gravel.png" width="150" alt="River Gravel soil"><br><b>River Gravel</b><br><sub>mixed grey and pale stones</sub></td>
+<td align="center" valign="top"><img src="docs/parts/raked-gravel.png" width="150" alt="Raked Gravel soil"><br><b>Raked Gravel</b><br><sub>white, sand or grey, with grooves</sub></td>
+<td align="center" valign="top"><img src="docs/parts/sand.png" width="150" alt="Sand soil"><br><b>Sand</b><br><sub>low and fine</sub></td>
+<td align="center" valign="top"><img src="docs/parts/bark-mulch.png" width="150" alt="Bark Mulch soil"><br><b>Bark Mulch</b><br><sub>red-brown pine bark chips</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/parts/potting-mix.png" width="150" alt="Potting Mix soil"><br><b>Potting Mix</b><br><sub>dark compost with perlite</sub></td>
+<td align="center" valign="top"><img src="docs/parts/fallen-leaves.png" width="150" alt="Fallen Leaves soil"><br><b>Fallen Leaves</b><br><sub>red, gold and orange on moss</sub></td>
+<td align="center" valign="top"><img src="docs/parts/fallen-petals.png" width="150" alt="Fallen Petals soil"><br><b>Fallen Petals</b><br><sub>pink and white on moss</sub></td>
+<td align="center" valign="top"><img src="docs/parts/flowering-moss.png" width="150" alt="Flowering Moss soil"><br><b>Flowering Moss</b><br><sub>tiny white and yellow flowers</sub></td>
+<td></td>
 </tr>
 </table>
 
@@ -240,7 +256,7 @@ Every tree is built bottom up by five generators. Each draws its own layer of pi
 <tr>
 <td>
 
-**2 · Soil.** The soil fills the opening with a band two pixels deep that mounds up toward the planting point: low for grit, a cushion for moss, a drift for snow. The surface row is shaded at the back edge for grit and lit for moss and snow. Granules sit on a jittered 3 px grid so they never clump.
+**2 · Soil.** The soil fills the opening with a band two pixels deep that mounds up toward the planting point: low for grit, a cushion for moss, a drift for snow. The surface row is shaded at the back edge for grit and lit for moss and snow. Granules sit on a jittered 3 px grid so they never clump, each 2 px wide and drawn from one material or a mix: grey and pale stones for river gravel, red and gold for fallen leaves, pink and white for petals. Raked gravel has grooves along its surface instead.
 
 *Hands on:* the surface height of every column, and the trunk base.
 
@@ -297,7 +313,7 @@ Accents are stamped inside the pad, never past its edge, so nothing floats: 2 px
 <td><img src="docs/how/ramps.png" alt="Ten color ramps, each from outline to highlight"></td>
 <td>
 
-**Color and light.** Every material has a ramp of six steps: outline, deep, shade, base, light, highlight. Most ramps are built from one base color by hue shifting the way pixel artists do by hand: lights drift toward yellow, darks toward blue-purple. A test checks that all 67 ramps step evenly from dark to light.
+**Color and light.** Every material has a ramp of six steps: outline, deep, shade, base, light, highlight. Most ramps are built from one base color by hue shifting the way pixel artists do by hand: lights drift toward yellow, darks toward blue-purple. A test checks that all 74 ramps step evenly from dark to light.
 
 *Shown, top to bottom:* pine foliage, cherry blossom, crimson, gold, willow green, pine bark, birch, celadon, cobalt and akadama.
 
@@ -357,7 +373,7 @@ bitsai is in early development. The engine is complete end to end; most of the r
 | ✅ | Color ramps, stretchable hand-drawn templates |
 | ✅ | Parts composed through anchors; `print`, `random`, `export` |
 | ✅ | Interactive builder with welcome, too-small and compact modes |
-| ✅ | 26 tree types, 14 bonsai styles, 5 branch styles, 5 soils, 11 pots, 67 colors |
+| ✅ | 26 tree types, 14 bonsai styles, 5 branch styles, 14 soils, 11 pots, 74 colors |
 | ⬜ | Option strip and an all-options grid in the builder |
 | ⬜ | Harmonious Randomize with locks and glaze matching |
 | ⬜ | More pots: crescent, rock slab and training box |

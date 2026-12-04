@@ -109,6 +109,13 @@ var mats = []Material{
 	{"deep moss", Shifted("#3F6B30")},
 	{"lava", R("#6B6566", "#4A4446", "#353032", "#262224", "#1B1819", "#121011")},
 	{"pumice", Shifted("#D8D0BC")},
+	{"kanuma", Shifted("#D6BC6A")},
+	{"kiryu", Shifted("#B08A45")},
+	{"sand", Shifted("#D9C59A")},
+	{"white gravel", Shifted("#E2DED4")},
+	{"gravel", Shifted("#8E8B85")},
+	{"bark chips", Shifted("#8A5234")},
+	{"compost", Shifted("#4B3526")},
 }
 
 // Names lists every material, for tests that check them all.
